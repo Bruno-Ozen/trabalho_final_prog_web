@@ -40,6 +40,10 @@ const lootFeedback = document.getElementById("loot-feedback");
 const apiFeedback = document.getElementById("api-feedback");
 const soundToggle = document.getElementById("sound-toggle");
 const soundStatus = document.getElementById("sound-status");
+const backgroundMusic = new Audio("./trilha_bomberman.mp3");
+backgroundMusic.loop = true;
+backgroundMusic.volume = 0.25;
+backgroundMusic.preload = "auto";
 
 const gameModal = document.getElementById("game-modal");
 const startPanel = document.getElementById("start-panel");
@@ -273,6 +277,19 @@ function tocarSom(name) {
   });
 }
 
+function iniciarTrilhaSonora() {
+  backgroundMusic.currentTime = 0;
+  backgroundMusic.play().catch((error) => {
+    console.error("Não foi possível reproduzir a trilha sonora:", error);
+    soundStatus.textContent = "A trilha sonora não pôde ser reproduzida.";
+  });
+}
+
+function pararTrilhaSonora() {
+  backgroundMusic.pause();
+  backgroundMusic.currentTime = 0;
+}
+
 function atualizarPoderesDaBomba() {
   bombUpgradeSummary.textContent =
     `Alcance ${player.bombRange} · Dano ${player.bombDamage} · ` +
@@ -387,6 +404,7 @@ async function iniciarPartida() {
   playAgainButton.disabled = true;
   apiFeedback.hidden = false;
   apiFeedback.textContent = "Consultando monstros, equipamentos e magias...";
+  iniciarTrilhaSonora();
 
   let gameContent;
 
@@ -394,6 +412,7 @@ async function iniciarPartida() {
     gameContent = await carregarConteudoDnd();
   } catch (error) {
     console.error("Não foi possível carregar o conteúdo da D&D 5e API:", error);
+    pararTrilhaSonora();
     apiFeedback.textContent =
       "Não foi possível carregar a partida pela D&D 5e API. Verifique a conexão e tente novamente.";
     startButton.disabled = false;
@@ -918,6 +937,7 @@ function encerrarPartida(vitoria) {
     return;
   }
 
+  pararTrilhaSonora();
   gameRunning = false;
 
   gamePaused = true;
