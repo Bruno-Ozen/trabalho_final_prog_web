@@ -38,6 +38,8 @@ const creatureRoster = document.getElementById("creature-roster");
 const bombUpgradeSummary = document.getElementById("bomb-upgrade-summary");
 const lootFeedback = document.getElementById("loot-feedback");
 const apiFeedback = document.getElementById("api-feedback");
+const apiFeedbackMessage = document.getElementById("api-feedback-message");
+const apiLoadingSpinner = document.getElementById("api-loading-spinner");
 const soundToggle = document.getElementById("sound-toggle");
 const soundStatus = document.getElementById("sound-status");
 const backgroundMusic = new Audio("./trilha_bomberman.mp3");
@@ -227,7 +229,7 @@ async function carregarSom(spec) {
 
   const audio = new Audio(sound.url);
   audio.preload = "auto";
-  audio.volume = 0.35;
+  audio.volume = 0.12;
 
   return [spec.name, audio];
 }
@@ -279,8 +281,22 @@ function tocarSom(name) {
 
 function iniciarTrilhaSonora() {
   backgroundMusic.currentTime = 0;
+  backgroundMusic.muted = false;
+
+  if (backgroundMusic.paused) {
+    backgroundMusic.play().catch((error) => {
+      console.error("Não foi possível reproduzir a trilha sonora:", error);
+      soundStatus.textContent = "A trilha sonora não pôde ser reproduzida.";
+    });
+  }
+}
+
+function prepararTrilhaSonora() {
+  backgroundMusic.pause();
+  backgroundMusic.currentTime = 0;
+  backgroundMusic.muted = true;
   backgroundMusic.play().catch((error) => {
-    console.error("Não foi possível reproduzir a trilha sonora:", error);
+    console.error("Não foi possível preparar a trilha sonora:", error);
     soundStatus.textContent = "A trilha sonora não pôde ser reproduzida.";
   });
 }
@@ -288,6 +304,7 @@ function iniciarTrilhaSonora() {
 function pararTrilhaSonora() {
   backgroundMusic.pause();
   backgroundMusic.currentTime = 0;
+  backgroundMusic.muted = true;
 }
 
 function atualizarPoderesDaBomba() {
@@ -403,8 +420,11 @@ async function iniciarPartida() {
   startButton.disabled = true;
   playAgainButton.disabled = true;
   apiFeedback.hidden = false;
-  apiFeedback.textContent = "Consultando monstros, equipamentos e magias...";
-  iniciarTrilhaSonora();
+  apiFeedback.classList.add("is-loading");
+  apiLoadingSpinner.hidden = false;
+  apiFeedbackMessage.textContent =
+    "Carregando monstros, magias e equipamentos...";
+  prepararTrilhaSonora();
 
   let gameContent;
 
@@ -413,7 +433,9 @@ async function iniciarPartida() {
   } catch (error) {
     console.error("Não foi possível carregar o conteúdo da D&D 5e API:", error);
     pararTrilhaSonora();
-    apiFeedback.textContent =
+    apiFeedback.classList.remove("is-loading");
+    apiLoadingSpinner.hidden = true;
+    apiFeedbackMessage.textContent =
       "Não foi possível carregar a partida pela D&D 5e API. Verifique a conexão e tente novamente.";
     startButton.disabled = false;
     playAgainButton.disabled = false;
@@ -426,6 +448,8 @@ async function iniciarPartida() {
   }
 
   apiFeedback.hidden = true;
+  apiFeedback.classList.remove("is-loading");
+  apiLoadingSpinner.hidden = true;
 
   player = {
     x: 1,
@@ -487,6 +511,7 @@ async function iniciarPartida() {
   startPanel.hidden = true;
   endResults.hidden = true;
   gameModal.hidden = true;
+  iniciarTrilhaSonora();
 
   gameLoopId = setInterval(gameTick, 100);
 }

@@ -20,8 +20,8 @@ O ranking é salvo no `localStorage` do navegador, na chave `bomberman_partidas_
 
 ## APIs públicas e enunciado
 
-- **D&D 5e API** (`https://www.dnd5eapi.co/api/2014`): fornece monstros, equipamentos e magias. Os atributos das criaturas determinam vida, velocidade e pontos de recompensa; equipamentos e magias aparecem nos baús e aprimoram alcance, dano ou capacidade das bombas.
-- **Openverse Audio API** (`https://api.openverse.org/v1/audio/`): busca efeitos de bomba, explosão e coleta com licença CC0. Se o serviço de áudio estiver indisponível, a partida continua normalmente; os efeitos também podem ser desligados na tela.
-- **Trilha sonora** (`trilha_bomberman.mp3`): toca em loop durante a partida, para ao terminar e recomeça do início ao reiniciar.
+- **D&D 5e API** (`https://www.dnd5eapi.co/api/2014`): Fornece monstros, equipamentos e magias. Os atributos das criaturas determinam vida, velocidade e pontos de recompensa; equipamentos e magias aparecem nos baús e aprimoram alcance, dano ou capacidade das bombas.
+- **Openverse Audio API** (`https://api.openverse.org/v1/audio/`): Busca efeitos de bomba, explosão e coleta com licença CC0. Se o serviço de áudio estiver indisponível, a partida continua normalmente; os efeitos também podem ser desligados na tela.
+- **Trilha sonora** (`trilha_bomberman.mp3`): Toca em loop durante a partida, para ao terminar e recomeça do início ao reiniciar.
 
 Assim, o projeto atende ao enunciado ao usar HTML/CSS/JavaScript, implementar Bomberman, oferecer CRUD persistido no armazenamento local e consumir APIs públicas externas — a D&D 5e API fornece os dados do jogo, enquanto Openverse fornece os efeitos sonoros.
