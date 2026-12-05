@@ -24,8 +24,6 @@
                         <p class="eyebrow">MASMORRA 01</p>
                         <h2>Arena dos monstros</h2>
                     </div>
-                    <button id="start-button" class="button button-primary" type="button">Carregar monstros e
-                        iniciar</button>
                 </div>
                 <div class="board-frame">
                     <div id="game-board" class="game-board" role="application" aria-label="Tabuleiro do Bomberman">
@@ -77,43 +75,45 @@
             </aside>
         </section>
 
-        <section class="ranking-section" id="ranking-section">
-            <div class="section-heading">
-                <h2>RANKING DE PONTUAÇÕES</h2>
-            </div>
-            <div class="table-wrap">
-                <table class="ranking-table">
-                    <thead>
-                        <tr>
-                            <th>Jogador</th>
-                            <th>Pontuação</th>
-                            <th>Resultado</th>
-                            <th>Data</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="ranking-body">
-                        <tr class="empty-row">
-                            <td colspan="5">Ainda não há partidas salvas.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
     </main>
 
-    <section id="end-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
-        <div class="modal-card end-card"><span id="end-illustration" class="modal-illustration">🏆</span>
-            <p class="eyebrow">FIM DE PARTIDA</p>
-            <h2 id="end-title">Partida encerrada</h2>
-            <p id="end-description"></p>
-            <div class="final-score"><span>PONTUAÇÃO FINAL</span><strong id="final-score-value">0</strong></div><label
-                for="player-name">Nome para o ranking</label><input id="player-name" maxlength="24"
-                autocomplete="nickname" placeholder="Digite seu nome">
-            <p id="save-feedback" class="form-feedback" aria-live="polite"></p><button id="save-score-button"
-                class="button button-primary" type="button">Salvar no ranking</button><button id="play-again-button"
-                class="button button-secondary" type="button">Jogar novamente</button>
+    <section id="game-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card game-modal-card">
+            <span id="end-illustration" class="modal-illustration">💣</span>
+            <p id="modal-eyebrow" class="eyebrow">COMECE SUA AVENTURA</p>
+            <h2 id="end-title">Pronto para jogar?</h2>
+            <p id="end-description">Carregue os monstros e inicie uma partida na arena.</p>
+            <div id="end-results" hidden>
+                <div class="final-score"><span>PONTUAÇÃO FINAL</span><strong id="final-score-value">0</strong></div>
+                <label for="player-name">Nome para o ranking</label>
+                <input id="player-name" maxlength="24" autocomplete="nickname" placeholder="Digite seu nome">
+                <p id="save-feedback" class="form-feedback" aria-live="polite"></p>
+                <button id="save-score-button" class="button button-primary" type="button">Salvar no ranking</button>
+            </div>
+            <button id="start-button" class="button button-primary" type="button">START</button>
+            <section class="ranking-section modal-ranking" id="ranking-section">
+                <div class="section-heading">
+                    <h2>RANKING DE PONTUAÇÕES</h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>Jogador</th>
+                                <th>Pontuação</th>
+                                <th>Resultado</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranking-body">
+                            <tr class="empty-row">
+                                <td colspan="5">Ainda não há partidas salvas. Seja o primeiro!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </div>
     </section>
 

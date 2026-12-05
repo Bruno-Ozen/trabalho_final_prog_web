@@ -20,7 +20,9 @@ const livesValue = document.getElementById("lives-value");
 const enemiesValue = document.getElementById("enemies-value");
 const timeValue = document.getElementById("time-value");
 
-const endModal = document.getElementById("end-modal");
+const gameModal = document.getElementById("game-modal");
+const modalEyebrow = document.getElementById("modal-eyebrow");
+const endResults = document.getElementById("end-results");
 const endTitle = document.getElementById("end-title");
 const endDescription = document.getElementById("end-description");
 const endIllustration = document.getElementById("end-illustration");
@@ -28,7 +30,6 @@ const finalScoreValue = document.getElementById("final-score-value");
 const playerNameInput = document.getElementById("player-name");
 const saveScoreButton = document.getElementById("save-score-button");
 const saveFeedback = document.getElementById("save-feedback");
-const playAgainButton = document.getElementById("play-again-button");
 
 const rankingBody = document.getElementById("ranking-body");
 
@@ -165,9 +166,9 @@ function iniciarPartida() {
 
   setStatus("Partida iniciada. Destrua blocos e procure os baús dourados.");
 
-  startButton.textContent = "Reiniciar partida";
-
-  endModal.hidden = true;
+  startButton.textContent = "Carregar monstros e iniciar";
+  endResults.hidden = true;
+  gameModal.hidden = true;
 
   gameLoopId = setInterval(gameTick, 100);
 }
@@ -600,6 +601,7 @@ function encerrarPartida(vitoria) {
 
   gameLoopId = null;
 
+  modalEyebrow.textContent = "FIM DE PARTIDA";
   endTitle.textContent = vitoria ? "Você venceu!" : "Fim de jogo";
 
   endIllustration.textContent = vitoria ? "🏆" : "💥";
@@ -620,9 +622,9 @@ function encerrarPartida(vitoria) {
 
   finalScoreAlreadySaved = false;
 
-  endModal.hidden = false;
-
-  startButton.textContent = "Iniciar nova partida";
+  endResults.hidden = false;
+  gameModal.hidden = false;
+  startButton.textContent = "Jogar novamente";
 
   setStatus(
     vitoria ? "Vitória! Partida concluída." : "Derrota. Partida concluída.",
@@ -940,12 +942,6 @@ startButton.addEventListener("click", iniciarPartida);
 
 saveScoreButton.addEventListener("click", criarPartida);
 
-playAgainButton.addEventListener("click", () => {
-  endModal.hidden = true;
-
-  iniciarPartida();
-});
-
 confirmEditButton.addEventListener("click", atualizarPartida);
 
 cancelEditButton.addEventListener("click", () => {
@@ -983,3 +979,4 @@ document
 
 // Ao abrir a página, carrega o ranking existente.
 listarPartidas();
+gameModal.hidden = false;

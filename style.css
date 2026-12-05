@@ -467,6 +467,17 @@ kbd {
     box-shadow: 0 20px 70px #0009
 }
 
+.game-modal-card {
+    width: min(920px, 100%);
+    max-height: calc(100vh - 36px);
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto
+}
+
+.modal-ranking {
+    margin-top: 22px
+}
+
 .modal-card h2 {
     font: 700 1.6rem 'Chakra Petch', sans-serif;
     margin: 7px 0 12px
