@@ -297,6 +297,59 @@ body {
     color: var(--lime)
 }
 
+.creature-roster {
+    display: grid;
+    gap: 7px;
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0
+}
+
+.creature-roster[hidden],
+.loot-feedback[hidden],
+.api-feedback[hidden] {
+    display: none
+}
+
+.creature-roster li {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 10px;
+    background: var(--panel-2);
+    border-radius: 6px
+}
+
+.creature-roster strong {
+    color: var(--gold);
+    font: 600 .95rem 'Chakra Petch', sans-serif
+}
+
+.creature-roster span,
+.bomb-upgrades p,
+.loot-feedback,
+.sound-status {
+    color: var(--muted);
+    font-size: .73rem;
+    line-height: 1.45
+}
+
+.bomb-upgrades {
+    margin-top: 13px;
+    padding-top: 11px;
+    border-top: 1px solid var(--line)
+}
+
+.bomb-upgrades p {
+    margin: 5px 0 0;
+    color: var(--text)
+}
+
+.loot-feedback {
+    margin: 10px 0 0;
+    color: var(--lime)
+}
+
 .help-note {
     font-size: .82rem;
     color: var(--muted);
@@ -331,6 +384,42 @@ kbd {
     border-top: 1px solid var(--line);
     padding-top: 10px;
     margin-bottom: 0
+}
+
+.sound-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px
+}
+
+.sound-toggle {
+    border: 1px solid #60735c;
+    border-radius: 5px;
+    padding: 6px 9px;
+    background: #34463a;
+    color: var(--text);
+    cursor: pointer;
+    font: 600 .7rem Inter, Arial, sans-serif
+}
+
+.sound-toggle:disabled {
+    cursor: wait;
+    opacity: .6
+}
+
+.sound-status {
+    margin: 7px 0 0
+}
+
+.api-feedback {
+    margin: 0 auto 15px;
+    max-width: 620px;
+    color: #ef9589;
+    font-size: .85rem;
+    line-height: 1.5;
+    text-align: center
 }
 
 .ranking-section {
@@ -517,6 +606,10 @@ kbd {
 .modal-card>p:not(.eyebrow) {
     color: var(--muted);
     line-height: 1.55
+}
+
+#api-feedback {
+    color: #ef9589
 }
 
 .modal-illustration {

@@ -18,7 +18,7 @@
                 <div class="board-frame">
                     <div id="game-board" class="game-board" role="application" aria-label="Tabuleiro do Bomberman">
                         <div class="board-placeholder"><span>💣</span><strong>A masmorra está
-                                esperando.</strong><small>Carregue os monstros para começar.</small></div>
+                                esperando.</strong><small>Inicie sua aventura pelo logotipo.</small></div>
                     </div>
                 </div>
                 <div class="mobile-controls" aria-label="Controles de toque">
@@ -51,6 +51,12 @@
                         <div class="stat-box"><span class="stat-label">TEMPO</span><strong
                                 id="time-value">00:00</strong></div>
                     </div>
+                    <ul id="creature-roster" class="creature-roster" aria-label="Criaturas na masmorra" hidden></ul>
+                    <div class="bomb-upgrades">
+                        <span class="stat-label">PODER DAS BOMBAS</span>
+                        <p id="bomb-upgrade-summary">Alcance 2 · Dano 1 · Capacidade 1</p>
+                    </div>
+                    <p id="loot-feedback" class="loot-feedback" aria-live="polite" hidden></p>
                 </section>
 
                 <section class="help-card">
@@ -61,6 +67,13 @@
                     <div class="control-row"><span class="key-group"><kbd>ESPAÇO</kbd></span><span>colocar uma
                             bomba</span></div>
                     <p class="help-note">As bombas são perigosas. Use-as ao seu favor!</p>
+                    <div class="sound-controls">
+                        <span class="stat-label">EFEITOS SONOROS</span>
+                        <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true" disabled>
+                            Carregando...
+                        </button>
+                    </div>
+                    <p id="sound-status" class="sound-status" aria-live="polite">Carregando efeitos sonoros gratuitos...</p>
                 </section>
             </aside>
         </section>
@@ -78,6 +91,7 @@
                 </h2>
                 <p class="game-start-hint">Clique no logotipo para jogar</p>
             </section>
+            <p id="api-feedback" class="api-feedback" role="status" aria-live="polite" hidden></p>
             <div id="end-results" hidden>
                 <span id="end-illustration" class="modal-illustration">💥</span>
                 <p id="modal-eyebrow" class="eyebrow">FIM DE PARTIDA</p>

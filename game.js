@@ -8,8 +8,23 @@ const ROWS = 11;
 const BOMB_FUSE_MS = 1800;
 const FLAME_DURATION_MS = 550;
 const PLAYER_INVULNERABILITY_MS = 1200;
-const ENEMY_MOVE_INTERVAL_MS = 850;
 const STORAGE_KEY = "bomberman_partidas_v1";
+const DND_API_BASE = "https://www.dnd5eapi.co/api/2014";
+const OPENVERSE_AUDIO_API = "https://api.openverse.org/v1/audio/";
+const MONSTER_INDICES = ["goblin", "skeleton", "zombie", "orc"];
+const LOOT_SPECS = [
+  { type: "equipment", index: "alchemists-fire-flask", power: "range" },
+  { type: "equipment", index: "caltrops", power: "damage" },
+  { type: "equipment", index: "ball-bearings-bag-of-1000", power: "capacity" },
+  { type: "spells", index: "fireball", power: "range" },
+  { type: "spells", index: "burning-hands", power: "damage" },
+  { type: "spells", index: "thunderwave", power: "capacity" },
+];
+const SOUND_SPECS = [
+  { name: "bomb", query: "8-bit bomb" },
+  { name: "explosion", query: "8-bit explosion" },
+  { name: "pickup", query: "8-bit power-up" },
+];
 
 const gameBoard = document.getElementById("game-board");
 const startButton = document.getElementById("start-button");
@@ -19,6 +34,12 @@ const scoreValue = document.getElementById("score-value");
 const livesValue = document.getElementById("lives-value");
 const enemiesValue = document.getElementById("enemies-value");
 const timeValue = document.getElementById("time-value");
+const creatureRoster = document.getElementById("creature-roster");
+const bombUpgradeSummary = document.getElementById("bomb-upgrade-summary");
+const lootFeedback = document.getElementById("loot-feedback");
+const apiFeedback = document.getElementById("api-feedback");
+const soundToggle = document.getElementById("sound-toggle");
+const soundStatus = document.getElementById("sound-status");
 
 const gameModal = document.getElementById("game-modal");
 const startPanel = document.getElementById("start-panel");
@@ -45,6 +66,11 @@ let player = null;
 let enemies = [];
 let bombs = [];
 let flames = [];
+let lootByPosition = new Map();
+let soundEffects = {};
+let soundEnabled = true;
+let soundCatalogStatus = "Carregando efeitos sonoros gratuitos...";
+let isStarting = false;
 
 let currentResult = "Derrota";
 let gameRunning = false;
@@ -52,7 +78,6 @@ let gamePaused = false;
 
 let gameLoopId = null;
 let gameStartedAt = 0;
-let nextEnemyMoveAt = 0;
 
 let editingRecordId = null;
 let finalScoreAlreadySaved = false;
@@ -60,6 +85,249 @@ let finalScoreAlreadySaved = false;
 // ============================================================
 // 2. CRIAÇÃO DO MAPA E INÍCIO DA PARTIDA
 // ============================================================
+
+async function fetchApiJson(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`A API respondeu com HTTP ${response.status}.`);
+  }
+
+  return response.json();
+}
+
+function randomItem(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function normalizeMonster(data) {
+  const armorClass = Array.isArray(data.armor_class)
+    ? Number(data.armor_class[0]?.value)
+    : Number(data.armor_class);
+  const hitPoints = Number(data.hit_points);
+  const challengeRating = Number(data.challenge_rating);
+  const experience = Number(data.xp);
+
+  if (
+    !data.name ||
+    !Number.isFinite(armorClass) ||
+    !Number.isFinite(hitPoints) ||
+    !Number.isFinite(challengeRating) ||
+    !Number.isFinite(experience)
+  ) {
+    throw new Error(`A criatura "${data.index}" veio sem atributos válidos.`);
+  }
+
+  return {
+    id: data.index,
+    name: data.name,
+    armorClass,
+    challengeRating,
+    experience,
+    maxHealth: Math.max(1, Math.ceil(hitPoints / 7)),
+    health: Math.max(1, Math.ceil(hitPoints / 7)),
+    moveIntervalMs: Math.max(
+      450,
+      Math.min(1100, 1200 - Math.round(armorClass * 12) - challengeRating * 80),
+    ),
+  };
+}
+
+async function carregarConteudoDnd() {
+  const [monsterIndex, equipmentIndex, spellIndex] = await Promise.all([
+    fetchApiJson(`${DND_API_BASE}/monsters`),
+    fetchApiJson(`${DND_API_BASE}/equipment`),
+    fetchApiJson(`${DND_API_BASE}/spells`),
+  ]);
+  const monstersById = new Map(
+    (monsterIndex.results || []).map((monster) => [monster.index, monster]),
+  );
+  const selectedMonsters = MONSTER_INDICES.map((index) =>
+    monstersById.get(index),
+  ).filter(Boolean);
+
+  if (selectedMonsters.length < 2) {
+    throw new Error("A API não retornou criaturas suficientes para a partida.");
+  }
+
+  const equipmentIds = new Set(
+    (equipmentIndex.results || []).map((item) => item.index),
+  );
+  const spellIds = new Set((spellIndex.results || []).map((spell) => spell.index));
+  const availableLoot = LOOT_SPECS.filter((item) =>
+    (item.type === "equipment" ? equipmentIds : spellIds).has(item.index),
+  );
+
+  if (availableLoot.length === 0) {
+    throw new Error("A API não retornou equipamentos ou magias para os baús.");
+  }
+
+  const selectedMonsterIndexes = [...selectedMonsters]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 2);
+  const [monsterDetails, lootDetails] = await Promise.all([
+    Promise.all(
+      selectedMonsterIndexes.map((monster) =>
+        fetchApiJson(`${DND_API_BASE}/monsters/${monster.index}`),
+      ),
+    ),
+    Promise.all(
+      availableLoot.map(async (item) => {
+        const detail = await fetchApiJson(
+          `${DND_API_BASE}/${item.type}/${item.index}`,
+        );
+
+        if (!detail.name) {
+          throw new Error(`A API não retornou o nome de "${item.index}".`);
+        }
+
+        return {
+          name: detail.name,
+          type: item.type === "equipment" ? "Equipamento" : "Magia",
+          power: item.power,
+        };
+      }),
+    ),
+  ]);
+
+  return {
+    enemies: monsterDetails.map(normalizeMonster),
+    loot: lootDetails,
+  };
+}
+
+async function carregarSom(spec) {
+  const params = new URLSearchParams({
+    q: spec.query,
+    license: "cc0",
+    page_size: "10",
+  });
+  const data = await fetchApiJson(`${OPENVERSE_AUDIO_API}?${params}`);
+  const sound = (data.results || []).find((item) => {
+    if (
+      item.license !== "cc0" ||
+      typeof item.url !== "string" ||
+      !Number.isFinite(item.duration) ||
+      item.duration <= 0 ||
+      item.duration > 5000
+    ) {
+      return false;
+    }
+
+    return new URL(item.url).protocol === "https:";
+  });
+
+  if (!sound) {
+    throw new Error(`Nenhum efeito CC0 adequado para "${spec.query}".`);
+  }
+
+  const audio = new Audio(sound.url);
+  audio.preload = "auto";
+  audio.volume = 0.35;
+
+  return [spec.name, audio];
+}
+
+async function carregarEfeitosSonoros() {
+  const results = await Promise.all(
+    SOUND_SPECS.map(async (spec) => {
+      try {
+        return { result: await carregarSom(spec) };
+      } catch (error) {
+        console.error(`Não foi possível carregar o efeito "${spec.name}":`, error);
+        return { error };
+      }
+    }),
+  );
+  const loaded = results.flatMap((item) => (item.result ? [item.result] : []));
+
+  soundEffects = Object.fromEntries(loaded);
+  soundToggle.disabled = loaded.length === 0;
+  soundToggle.textContent = soundEnabled ? "SFX ligados" : "SFX desligados";
+
+  if (loaded.length === SOUND_SPECS.length) {
+    soundCatalogStatus = "Efeitos CC0 carregados via Openverse.";
+  } else if (loaded.length > 0) {
+    soundCatalogStatus = "Alguns efeitos sonoros não estão disponíveis.";
+  } else {
+    soundCatalogStatus =
+      "Efeitos sonoros indisponíveis; a partida pode continuar normalmente.";
+  }
+  soundStatus.textContent = soundEnabled
+    ? soundCatalogStatus
+    : "Efeitos sonoros desligados.";
+}
+
+function tocarSom(name) {
+  const audio = soundEffects[name];
+
+  if (!soundEnabled || !audio) {
+    return;
+  }
+
+  audio.currentTime = 0;
+  audio.play().catch((error) => {
+    console.error(`Não foi possível reproduzir o efeito "${name}":`, error);
+    soundStatus.textContent =
+      "O navegador não permitiu reproduzir os efeitos sonoros.";
+  });
+}
+
+function atualizarPoderesDaBomba() {
+  bombUpgradeSummary.textContent =
+    `Alcance ${player.bombRange} · Dano ${player.bombDamage} · ` +
+    `Capacidade ${player.bombCapacity}`;
+}
+
+function renderEnemyRoster() {
+  creatureRoster.replaceChildren();
+  creatureRoster.hidden = enemies.length === 0;
+
+  enemies.forEach((enemy) => {
+    const item = document.createElement("li");
+    const name = document.createElement("strong");
+    const details = document.createElement("span");
+
+    name.textContent = enemy.name;
+    details.textContent =
+      `PV ${enemy.health}/${enemy.maxHealth} · CA ${enemy.armorClass} · ` +
+      `ND ${enemy.challengeRating}`;
+    item.append(name, details);
+    creatureRoster.appendChild(item);
+  });
+}
+
+function positionKey(x, y) {
+  return `${x},${y}`;
+}
+
+function preencherRecompensas(lootCatalog) {
+  lootByPosition.clear();
+
+  map.forEach((row, y) => {
+    row.forEach((tile, x) => {
+      if (tile === "specialBlock") {
+        lootByPosition.set(positionKey(x, y), randomItem(lootCatalog));
+      }
+    });
+  });
+}
+
+function ajustarPoderDaBomba(power) {
+  const limits = {
+    range: ["bombRange", 5],
+    damage: ["bombDamage", 3],
+    capacity: ["bombCapacity", 3],
+  };
+  const [property, maximum] = limits[power];
+
+  if (player[property] >= maximum) {
+    return false;
+  }
+
+  player[property] += 1;
+  return true;
+}
 
 function criarMapa() {
   map = Array.from({ length: ROWS }, (_, y) =>
@@ -105,12 +373,40 @@ function criarMapa() {
   ].forEach(([x, y]) => {
     map[y][x] = "floor";
   });
+
+  map[4][3] = "specialBlock";
 }
 
-function iniciarPartida() {
+async function iniciarPartida() {
+  if (isStarting || gameRunning) {
+    return;
+  }
+
+  isStarting = true;
+  startButton.disabled = true;
+  playAgainButton.disabled = true;
+  apiFeedback.hidden = false;
+  apiFeedback.textContent = "Consultando monstros, equipamentos e magias...";
+
+  let gameContent;
+
+  try {
+    gameContent = await carregarConteudoDnd();
+  } catch (error) {
+    console.error("Não foi possível carregar o conteúdo da D&D 5e API:", error);
+    apiFeedback.textContent =
+      "Não foi possível carregar a partida pela D&D 5e API. Verifique a conexão e tente novamente.";
+    startButton.disabled = false;
+    playAgainButton.disabled = false;
+    isStarting = false;
+    return;
+  }
+
   if (gameLoopId) {
     clearInterval(gameLoopId);
   }
+
+  apiFeedback.hidden = true;
 
   player = {
     x: 1,
@@ -121,23 +417,18 @@ function iniciarPartida() {
 
     bombCapacity: 1,
     bombRange: 2,
+    bombDamage: 1,
 
     invulnerableUntil: 0,
   };
 
-  enemies = [
-    {
-      x: COLS - 2,
-      y: ROWS - 2,
-      id: 1,
-    },
-
-    {
-      x: COLS - 2,
-      y: 1,
-      id: 2,
-    },
-  ];
+  enemies = gameContent.enemies.map((enemy, index) => ({
+    ...enemy,
+    x: COLS - 2,
+    y: index === 0 ? ROWS - 2 : 1,
+    nextMoveAt: Date.now() + enemy.moveIntervalMs,
+  }));
+  lootByPosition = new Map();
 
   bombs = [];
   flames = [];
@@ -151,9 +442,8 @@ function iniciarPartida() {
 
   gameStartedAt = Date.now();
 
-  nextEnemyMoveAt = Date.now() + ENEMY_MOVE_INTERVAL_MS;
-
   criarMapa();
+  preencherRecompensas(gameContent.loot);
 
   // Área inicial livre.
   map[1][1] = "floor";
@@ -164,9 +454,16 @@ function iniciarPartida() {
 
   drawBoard();
 
+  renderEnemyRoster();
+  atualizarPoderesDaBomba();
+  lootFeedback.hidden = true;
+  startButton.disabled = false;
+  playAgainButton.disabled = false;
+  isStarting = false;
+
   atualizarPainel();
 
-  setStatus("Partida iniciada. Destrua blocos e procure os baús dourados.");
+  setStatus("Partida iniciada. Derrote as criaturas e procure equipamentos e magias.");
 
   startPanel.hidden = true;
   endResults.hidden = true;
@@ -303,9 +600,11 @@ function moverJogador(dx, dy) {
   player.y = nextY;
 
   if (map[nextY][nextX] === "chest") {
+    const loot = lootByPosition.get(positionKey(nextX, nextY));
+    lootByPosition.delete(positionKey(nextX, nextY));
     map[nextY][nextX] = "floor";
 
-    coletarRecompensa();
+    coletarRecompensa(loot);
   }
 
   drawBoard();
@@ -333,10 +632,12 @@ function colocarBomba() {
     y: player.y,
 
     range: player.bombRange,
+    damage: player.bombDamage,
 
     explodeAt: Date.now() + BOMB_FUSE_MS,
   });
 
+  tocarSom("bomb");
   setStatus("Bomba posicionada! Afaste-se rapidamente.");
 
   drawBoard();
@@ -398,8 +699,13 @@ function calcularAreaDaExplosao(bomb) {
 
 function destruirBloco(x, y) {
   const wasSpecial = map[y][x] === "specialBlock";
+  const revealsLoot = wasSpecial && Math.random() < 0.85;
 
-  map[y][x] = wasSpecial && Math.random() < 0.85 ? "chest" : "floor";
+  map[y][x] = revealsLoot ? "chest" : "floor";
+
+  if (!revealsLoot) {
+    lootByPosition.delete(positionKey(x, y));
+  }
 
   player.score += 20;
 }
@@ -407,29 +713,30 @@ function destruirBloco(x, y) {
 function explodirBomba(bomb) {
   const cells = calcularAreaDaExplosao(bomb);
 
+  tocarSom("explosion");
   flames.push({
     cells,
 
     expiresAt: Date.now() + FLAME_DURATION_MS,
   });
 
-  // Elimina inimigos atingidos.
-  const enemiesBefore = enemies.length;
-
-  enemies = enemies.filter(
-    (enemy) =>
-      !cells.some((point) => point.x === enemy.x && point.y === enemy.y),
+  const hitEnemies = enemies.filter((enemy) =>
+    cells.some((point) => point.x === enemy.x && point.y === enemy.y),
   );
+  hitEnemies.forEach((enemy) => {
+    enemy.health -= bomb.damage;
+  });
+  const defeated = hitEnemies.filter((enemy) => enemy.health <= 0);
 
-  const defeated = enemiesBefore - enemies.length;
-
-  if (defeated > 0) {
-    player.score += defeated * 150;
+  if (defeated.length > 0) {
+    player.score += defeated.reduce((total, enemy) => total + enemy.experience, 0);
+    enemies = enemies.filter((enemy) => enemy.health > 0);
 
     setStatus(
-      `${defeated} inimigo(s) derrotado(s)! +${defeated * 150} pontos.`,
+      `${defeated.length} criatura(s) derrotada(s)! +${defeated.reduce((total, enemy) => total + enemy.experience, 0)} XP.`,
     );
   }
+  renderEnemyRoster();
 
   // Verifica se o jogador foi atingido.
   if (cells.some((point) => point.x === player.x && point.y === player.y)) {
@@ -480,7 +787,8 @@ function verificarVitoria() {
 // 6. MOVIMENTAÇÃO DOS INIMIGOS E LOOP DO JOGO
 // ============================================================
 
-function moverInimigos() {
+function moverInimigos(now) {
+  let moved = false;
   const directions = [
     [1, 0],
     [-1, 0],
@@ -489,6 +797,11 @@ function moverInimigos() {
   ];
 
   enemies.forEach((enemy, index) => {
+    if (now < enemy.nextMoveAt) {
+      return;
+    }
+
+    enemy.nextMoveAt = now + enemy.moveIntervalMs;
     const options = directions
 
       .map(([dx, dy]) => ({
@@ -529,7 +842,10 @@ function moverInimigos() {
 
     enemy.x = target.x;
     enemy.y = target.y;
+    moved = true;
   });
+
+  return moved;
 }
 
 function gameTick() {
@@ -556,11 +872,7 @@ function gameTick() {
     receberDano();
   }
 
-  if (now >= nextEnemyMoveAt && gameRunning) {
-    moverInimigos();
-
-    nextEnemyMoveAt = now + ENEMY_MOVE_INTERVAL_MS;
-
+  if (gameRunning && moverInimigos(now)) {
     drawBoard();
   }
 
@@ -573,10 +885,25 @@ function gameTick() {
 
 // 7. RECOMPENSA DOS BAÚS
 // ============================================================
-function coletarRecompensa() {
-  player.score += 100;
+function coletarRecompensa(loot) {
+  if (!loot) {
+    const error = new Error("O baú não possui recompensa vinculada.");
+    console.error(error);
+    lootFeedback.hidden = false;
+    lootFeedback.textContent = "Este baú não possui uma recompensa disponível.";
+    return;
+  }
 
-  setStatus("Baú encontrado! +100 pontos.");
+  player.score += 100;
+  const powerApplied = ajustarPoderDaBomba(loot.power);
+  lootFeedback.hidden = false;
+  lootFeedback.textContent = powerApplied
+    ? `${loot.type}: ${loot.name}. Poder da bomba aumentado.`
+    : `${loot.type}: ${loot.name}. Poder já está no limite; +100 pontos.`;
+
+  tocarSom("pickup");
+  atualizarPoderesDaBomba();
+  setStatus(`Baú encontrado: ${loot.name}. +100 pontos.`);
 
   atualizarPainel();
   drawBoard();
@@ -955,6 +1282,22 @@ cancelEditButton.addEventListener("click", () => {
   editingRecordId = null;
 });
 
+soundToggle.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+  soundToggle.textContent = soundEnabled ? "SFX ligados" : "SFX desligados";
+  soundStatus.textContent = soundEnabled
+    ? soundCatalogStatus
+    : "Efeitos sonoros desligados.";
+
+  if (!soundEnabled) {
+    Object.values(soundEffects).forEach((audio) => {
+      audio.pause();
+      audio.currentTime = 0;
+    });
+  }
+});
+
 document.addEventListener("keydown", handleKeyDown);
 
 // ============================================================
@@ -985,3 +1328,4 @@ document
 // Ao abrir a página, carrega o ranking existente.
 listarPartidas();
 gameModal.hidden = false;
+carregarEfeitosSonoros();
