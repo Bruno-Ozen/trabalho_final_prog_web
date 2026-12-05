@@ -306,8 +306,7 @@ body {
 }
 
 .creature-roster[hidden],
-.loot-feedback[hidden],
-.api-feedback[hidden] {
+.loot-feedback[hidden] {
     display: none
 }
 
@@ -413,27 +412,20 @@ kbd {
     margin: 7px 0 0
 }
 
-.api-feedback {
-    margin: 0 auto 15px;
-    max-width: 620px;
-    color: #ef9589;
-    font-size: .85rem;
-    line-height: 1.5;
-    text-align: center
-}
-
-#api-feedback.is-loading {
+.game-start-hint.is-loading {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    margin-bottom: 22px;
-    padding: 14px 18px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #101813;
+    gap: 10px;
+    min-height: 1.4em;
+    margin-top: 20px;
     color: var(--text);
-    text-align: left
+    letter-spacing: .12em
+}
+
+.game-start-hint.has-error {
+    color: #ef9589;
+    letter-spacing: .08em
 }
 
 .loading-spinner {
@@ -647,10 +639,6 @@ kbd {
 .modal-card>p:not(.eyebrow) {
     color: var(--muted);
     line-height: 1.55
-}
-
-#api-feedback {
-    color: #ef9589
 }
 
 .modal-illustration {

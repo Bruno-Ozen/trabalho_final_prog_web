@@ -89,12 +89,11 @@
                         <span>N'D&amp;d</span>
                     </button>
                 </h2>
-                <p class="game-start-hint">Clique no logotipo para jogar</p>
+                <p id="api-feedback" class="game-start-hint" role="status" aria-live="polite">
+                    <span id="api-loading-spinner" class="loading-spinner" aria-hidden="true" hidden></span>
+                    <span id="api-feedback-message">Clique no logotipo para jogar</span>
+                </p>
             </section>
-            <p id="api-feedback" class="api-feedback" role="status" aria-live="polite" hidden>
-                <span id="api-loading-spinner" class="loading-spinner" aria-hidden="true" hidden></span>
-                <span id="api-feedback-message"></span>
-            </p>
             <div id="end-results" hidden>
                 <span id="end-illustration" class="modal-illustration">💥</span>
                 <p id="modal-eyebrow" class="eyebrow">FIM DE PARTIDA</p>

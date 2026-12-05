@@ -24,6 +24,8 @@ const SOUND_SPECS = [
   { name: "bomb", query: "8-bit bomb" },
   { name: "explosion", query: "8-bit explosion" },
   { name: "pickup", query: "8-bit power-up" },
+  { name: "start", query: "start menu effect" },
+  { name: "loading", query: "loading chime" },
 ];
 
 const gameBoard = document.getElementById("game-board");
@@ -77,6 +79,7 @@ let soundEffects = {};
 let soundEnabled = true;
 let soundCatalogStatus = "Carregando efeitos sonoros gratuitos...";
 let isStarting = false;
+let loadingSoundTimeout = null;
 
 let currentResult = "Derrota";
 let gameRunning = false;
@@ -279,6 +282,31 @@ function tocarSom(name) {
   });
 }
 
+function tocarSonsDeInicio() {
+  tocarSom("start");
+  loadingSoundTimeout = window.setTimeout(() => {
+    loadingSoundTimeout = null;
+
+    if (isStarting) {
+      tocarSom("loading");
+    }
+  }, 180);
+}
+
+function pararSomDeCarregamento() {
+  if (loadingSoundTimeout !== null) {
+    window.clearTimeout(loadingSoundTimeout);
+    loadingSoundTimeout = null;
+  }
+
+  const audio = soundEffects.loading;
+
+  if (audio) {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+}
+
 function iniciarTrilhaSonora() {
   backgroundMusic.currentTime = 0;
   backgroundMusic.muted = false;
@@ -419,11 +447,15 @@ async function iniciarPartida() {
   isStarting = true;
   startButton.disabled = true;
   playAgainButton.disabled = true;
-  apiFeedback.hidden = false;
+  startPanel.hidden = false;
+  endResults.hidden = true;
+  gameModal.setAttribute("aria-labelledby", "game-title");
+  apiFeedback.classList.remove("has-error");
   apiFeedback.classList.add("is-loading");
   apiLoadingSpinner.hidden = false;
   apiFeedbackMessage.textContent =
-    "Carregando monstros, magias e equipamentos...";
+    "Carregando monstros...";
+  tocarSonsDeInicio();
   prepararTrilhaSonora();
 
   let gameContent;
@@ -432,24 +464,27 @@ async function iniciarPartida() {
     gameContent = await carregarConteudoDnd();
   } catch (error) {
     console.error("Não foi possível carregar o conteúdo da D&D 5e API:", error);
+    pararSomDeCarregamento();
     pararTrilhaSonora();
     apiFeedback.classList.remove("is-loading");
+    apiFeedback.classList.add("has-error");
     apiLoadingSpinner.hidden = true;
     apiFeedbackMessage.textContent =
-      "Não foi possível carregar a partida pela D&D 5e API. Verifique a conexão e tente novamente.";
+      "Falha ao carregar. Clique no logotipo para tentar novamente.";
     startButton.disabled = false;
     playAgainButton.disabled = false;
     isStarting = false;
     return;
   }
 
+  pararSomDeCarregamento();
   if (gameLoopId) {
     clearInterval(gameLoopId);
   }
 
-  apiFeedback.hidden = true;
   apiFeedback.classList.remove("is-loading");
   apiLoadingSpinner.hidden = true;
+  apiFeedbackMessage.textContent = "Clique no logotipo para jogar";
 
   player = {
     x: 1,
