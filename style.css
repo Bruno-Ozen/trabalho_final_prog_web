@@ -468,6 +468,7 @@ kbd {
 }
 
 .game-modal-card {
+    padding-top: 70px;
     width: min(920px, 100%);
     max-height: calc(100vh - 36px);
     max-height: calc(100dvh - 36px);
@@ -489,8 +490,8 @@ kbd {
     color: var(--muted);
     font-family: Inter, Arial, sans-serif;
     font-size: .78rem;
-    font-weight: 700;
-    letter-spacing: .14em;
+    font-weight: 400;
+    letter-spacing: .22em;
     text-transform: uppercase;
     line-height: 1.4
 }
