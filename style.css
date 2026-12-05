@@ -474,6 +474,53 @@ kbd {
     overflow-y: auto
 }
 
+.game-start-panel {
+    display: grid;
+    place-items: center;
+    min-height: min(36vh, 300px);
+    padding: 18px 0 28px;
+    text-align: center
+}
+
+.game-modal-card .game-logo {
+    margin: 0
+}
+
+.game-logo-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font: 700 clamp(2.25rem, 8vw, 6rem) 'Chakra Petch', sans-serif;
+    letter-spacing: .04em;
+    line-height: .88;
+    text-shadow: 0 0 18px #b7ed6877, 0 5px 0 #34463a;
+    transition: color .15s, transform .15s
+}
+
+.game-logo-button:hover {
+    color: var(--lime);
+    transform: scale(1.03)
+}
+
+.game-logo-button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 4px
+}
+
+.game-logo-button span:last-child {
+    margin-top: .35em;
+    color: var(--gold);
+    font-size: .48em;
+    letter-spacing: .24em;
+    text-shadow: 0 0 12px #e5b95c66
+}
+
 .modal-ranking {
     margin-top: 22px
 }

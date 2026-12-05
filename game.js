@@ -21,6 +21,7 @@ const enemiesValue = document.getElementById("enemies-value");
 const timeValue = document.getElementById("time-value");
 
 const gameModal = document.getElementById("game-modal");
+const startPanel = document.getElementById("start-panel");
 const modalEyebrow = document.getElementById("modal-eyebrow");
 const endResults = document.getElementById("end-results");
 const endTitle = document.getElementById("end-title");
@@ -30,6 +31,7 @@ const finalScoreValue = document.getElementById("final-score-value");
 const playerNameInput = document.getElementById("player-name");
 const saveScoreButton = document.getElementById("save-score-button");
 const saveFeedback = document.getElementById("save-feedback");
+const playAgainButton = document.getElementById("play-again-button");
 
 const rankingBody = document.getElementById("ranking-body");
 
@@ -166,7 +168,7 @@ function iniciarPartida() {
 
   setStatus("Partida iniciada. Destrua blocos e procure os baús dourados.");
 
-  startButton.textContent = "Carregar monstros e iniciar";
+  startPanel.hidden = true;
   endResults.hidden = true;
   gameModal.hidden = true;
 
@@ -622,9 +624,10 @@ function encerrarPartida(vitoria) {
 
   finalScoreAlreadySaved = false;
 
+  startPanel.hidden = true;
   endResults.hidden = false;
   gameModal.hidden = false;
-  startButton.textContent = "Jogar novamente";
+  gameModal.setAttribute("aria-labelledby", "end-title");
 
   setStatus(
     vitoria ? "Vitória! Partida concluída." : "Derrota. Partida concluída.",
@@ -941,6 +944,8 @@ function handleKeyDown(event) {
 startButton.addEventListener("click", iniciarPartida);
 
 saveScoreButton.addEventListener("click", criarPartida);
+
+playAgainButton.addEventListener("click", iniciarPartida);
 
 confirmEditButton.addEventListener("click", atualizarPartida);
 
