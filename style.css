@@ -64,12 +64,6 @@ body {
     margin: 30px auto 50px
 }
 
-.section-copy {
-    color: var(--muted);
-    line-height: 1.65;
-    max-width: 690px
-}
-
 .game-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 310px;
@@ -404,13 +398,9 @@ kbd {
     margin-bottom: 15px
 }
 
-.ranking-icon {
-    font-size: 2rem
-}
-
-.section-copy {
-    font-size: .82rem;
-    margin: 5px 0
+.ranking-section .section-heading {
+    justify-content: center;
+    text-align: center
 }
 
 .table-wrap {
@@ -479,25 +469,6 @@ kbd {
 .action-button.delete {
     background: #59342f;
     border-color: #8b5148
-}
-
-.storage-note {
-    font-size: .72rem;
-    color: var(--muted);
-    margin: 14px 0 0
-}
-
-.storage-note:first-letter {
-    color: var(--lime)
-}
-
-.site-footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    color: #829083;
-    font-size: .7rem;
-    padding: 20px 2px
 }
 
 .modal[hidden] {
@@ -648,10 +619,6 @@ kbd {
 
     .mobile-controls {
         display: flex
-    }
-
-    .site-footer {
-        flex-direction: column
     }
 
     .ranking-table {
