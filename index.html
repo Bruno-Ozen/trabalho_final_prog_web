@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Bomberman de fantasia com monstros, bombas e ranking salvo no navegador.">
+    <title>Dungeon Bomberman — Arena de Monstros</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+</head>
+
+<body>
+    <header class="site-header">
+        <a class="brand" href="#inicio"><span aria-hidden="true">💣</span> DUNGEON <b>BOMBERMAN</b></a>
+    </header>
+
+    <main class="page-shell" id="inicio">
+        <section class="game-layout" aria-label="Área principal do jogo">
+            <div class="game-column">
+                <div class="game-topbar">
+                    <div>
+                        <p class="eyebrow">MASMORRA 01</p>
+                        <h2>Arena dos monstros</h2>
+                    </div>
+                    <button id="start-button" class="button button-primary" type="button">Carregar monstros e
+                        iniciar</button>
+                </div>
+                <div class="status-strip" aria-live="polite"><span id="status-dot" class="status-dot"></span><span
+                        id="game-message">Inicie uma partida para consultar os monstros e gerar a arena.</span></div>
+                <div class="board-frame">
+                    <div id="game-board" class="game-board" role="application" aria-label="Tabuleiro do Bomberman">
+                        <div class="board-placeholder"><span>💣</span><strong>A masmorra está
+                                esperando.</strong><small>Carregue os monstros para começar.</small></div>
+                    </div>
+                </div>
+                <div class="mobile-controls" aria-label="Controles de toque">
+                    <div class="direction-pad"><span></span><button data-move="up"
+                            aria-label="Mover para cima">▲</button><span></span><button data-move="left"
+                            aria-label="Mover para esquerda">◀</button><button data-move="down"
+                            aria-label="Mover para baixo">▼</button><button data-move="right"
+                            aria-label="Mover para direita">▶</button></div>
+                    <button id="mobile-bomb-button" class="button button-bomb" type="button">💣 Bomba</button>
+                </div>
+                <div class="legend"><span><i class="legend-player"></i> Você</span><span><i class="legend-enemy"></i>
+                        Monstro</span><span><i class="legend-block"></i> Bloco</span><span><i class="legend-bomb"></i>
+                        Bomba</span></div>
+            </div>
+
+            <aside class="sidebar">
+                <section class="stats-card">
+                    <div class="card-heading">
+                        <div>
+                            <h2>Seu desempenho</h2>
+                        </div><span class="card-heading-icon">🏆</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box"><span class="stat-label">PONTOS</span><strong id="score-value">0</strong>
+                        </div>
+                        <div class="stat-box"><span class="stat-label">VIDAS</span><strong id="lives-value">3</strong>
+                        </div>
+                        <div class="stat-box"><span class="stat-label">MONSTROS</span><strong
+                                id="enemies-value">0</strong></div>
+                        <div class="stat-box"><span class="stat-label">TEMPO</span><strong
+                                id="time-value">00:00</strong></div>
+                    </div>
+                </section>
+
+                <section class="help-card">
+                    <h2>Controles</h2>
+                    <div class="control-row"><span
+                            class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>ou setas para
+                            mover</span></div>
+                    <div class="control-row"><span class="key-group"><kbd>ESPAÇO</kbd></span><span>colocar uma
+                            bomba</span></div>
+                    <p class="help-note">As bombas são perigosas. Use-as ao seu favor!</p>
+                </section>
+            </aside>
+        </section>
+
+        <section class="ranking-section" id="ranking-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PERSISTÊNCIA NO NAVEGADOR</p>
+                    <h2>Ranking de aventureiros</h2>
+                    <p class="section-copy">O histórico é salvo neste navegador usando localStorage.</p>
+                </div><span class="ranking-icon">📜</span>
+            </div>
+            <div class="table-wrap">
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Jogador</th>
+                            <th>Pontuação</th>
+                            <th>Resultado</th>
+                            <th>Data</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body">
+                        <tr class="empty-row">
+                            <td colspan="5">Ainda não há partidas salvas.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="storage-note">● CRUD implementado: criar, consultar, editar e excluir partidas.</p>
+        </section>
+
+        <footer class="site-footer"><span>Dungeon Bomberman — Trabalho de Programação de Sistemas Web</span><span>HTML ·
+                CSS · JavaScript · localStorage</span></footer>
+    </main>
+
+    <section id="end-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card end-card"><span id="end-illustration" class="modal-illustration">🏆</span>
+            <p class="eyebrow">FIM DE PARTIDA</p>
+            <h2 id="end-title">Partida encerrada</h2>
+            <p id="end-description"></p>
+            <div class="final-score"><span>PONTUAÇÃO FINAL</span><strong id="final-score-value">0</strong></div><label
+                for="player-name">Nome para o ranking</label><input id="player-name" maxlength="24"
+                autocomplete="nickname" placeholder="Digite seu nome">
+            <p id="save-feedback" class="form-feedback" aria-live="polite"></p><button id="save-score-button"
+                class="button button-primary" type="button">Salvar no ranking</button><button id="play-again-button"
+                class="button button-secondary" type="button">Jogar novamente</button>
+        </div>
+    </section>
+
+    <section id="edit-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-title" hidden>
+        <div class="modal-card">
+            <p class="eyebrow">CRUD · UPDATE</p>
+            <h2 id="edit-title">Editar jogador</h2><label for="edit-player-name">Novo nome</label><input
+                id="edit-player-name" maxlength="24">
+            <div class="modal-actions"><button id="confirm-edit-button" class="button button-primary"
+                    type="button">Salvar alteração</button><button id="cancel-edit-button"
+                    class="button button-secondary" type="button">Cancelar</button></div>
+        </div>
+    </section>
+</body>
+
+</html>
