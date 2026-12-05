@@ -135,33 +135,6 @@ body {
     color: white
 }
 
-.status-strip {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 40px;
-    color: var(--muted);
-    font-size: .86rem;
-    padding: 8px 0
-}
-
-.status-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #657568;
-    flex: none
-}
-
-.status-dot.is-active {
-    background: var(--lime);
-    box-shadow: 0 0 10px var(--lime)
-}
-
-.status-dot.is-warning {
-    background: var(--gold)
-}
-
 .board-frame {
     background: #0b100d;
     border: 1px solid #425344;

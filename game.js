@@ -891,6 +891,8 @@ function atualizarPainel() {
 }
 
 function setStatus(message) {
+  if (!gameMessage || !statusDot) return;
+
   gameMessage.textContent = message;
 
   statusDot.classList.toggle("is-active", gameRunning);
